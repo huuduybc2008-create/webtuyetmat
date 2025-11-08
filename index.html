@@ -1,0 +1,235 @@
+<!doctype html>
+<html lang="vi">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Thư tuyệt mật</title>
+  <style>
+    :root{
+      --grad1:#ff7aa2;
+      --grad2:#ff375f;
+      --paper: rgba(255,255,255,0.94);
+      --text:#4a1630;
+    }
+    *{box-sizing:border-box}
+    html,body{height:100%;}
+    body{
+      margin:0;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+      background: radial-gradient(circle at 50% 30%, #fff6fb 0%, #ffeef6 40%, #ffdbe8 100%);
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      overflow:hidden;
+    }
+
+    .stage{
+      position:relative;
+      width:100vw;
+      height:100vh;
+      display:flex;
+      align-items:center;
+      justify-content:center;
+    }
+
+    .heart-svg{
+      position:absolute;
+      width:min(92vmin,960px);
+      height:min(92vmin,960px);
+      z-index:1;
+      filter: drop-shadow(0 18px 45px rgba(255,60,120,0.28));
+      transform-origin:center center;
+      animation: heartbeat 2800ms ease-in-out infinite;
+    }
+    @keyframes heartbeat{
+      0%,100%{transform:scale(1);}
+      50%{transform:scale(1.035);}
+    }
+
+    .note{
+      position:relative;
+      z-index:6;
+      width:clamp(250px,58vw,520px);
+      max-height:78vh;
+      overflow:auto;
+      padding:18px 18px;
+      border-radius:14px;
+      background:var(--paper);
+      box-shadow:0 10px 28px rgba(160,50,100,0.08);
+      border:1px solid rgba(255,150,175,0.18);
+      text-align:left;
+      color:var(--text);
+      font-size:clamp(14px,2.4vw,18px);
+      line-height:1.55;
+      white-space:pre-wrap;
+    }
+
+    .overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(255,245,249,0.96);z-index:20}
+    .lock-box{background:white;border-radius:14px;padding:18px;max-width:360px;width:86%;text-align:center;box-shadow:0 12px 36px rgba(199,80,120,0.14);border:1px solid rgba(255,120,160,0.08)}
+    .lock-row{display:flex;gap:8px;justify-content:center;margin-top:12px}
+    input[type=password]{padding:10px;border-radius:10px;border:1px solid rgba(255,160,185,0.26);width:62%}
+    button.unlock{background:linear-gradient(180deg,var(--grad1),var(--grad2));color:#fff;border:none;padding:10px 12px;border-radius:10px;font-weight:700;cursor:pointer}
+
+    .sparkle{position:fixed;width:3px;height:3px;border-radius:50%;background:rgba(255,220,235,0.95);box-shadow:0 0 12px rgba(255,200,220,0.6);opacity:0}
+    .tiny{position:fixed;font-size:12px;color:rgba(255,120,160,0.95);opacity:0.9;z-index:8}
+    .petal-svg{position:fixed;width:28px;height:28px;z-index:7;pointer-events:none}
+  </style>
+</head>
+<body>
+  <div class="stage">
+    <svg class="heart-svg" viewBox="0 0 200 200" xmlns="http://www.w3.org/2000/svg">
+      <defs>
+        <linearGradient id="hg" x1="0" x2="1" y1="0" y2="1">
+          <stop offset="0%" stop-color="#ff89a8" />
+          <stop offset="60%" stop-color="#ff3b6b" />
+          <stop offset="100%" stop-color="#ff1e63" />
+        </linearGradient>
+        <filter id="blurGlow" x="-50%" y="-50%" width="200%" height="200%">
+          <feGaussianBlur stdDeviation="6" result="b" />
+          <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+        </filter>
+      </defs>
+      <g filter="url(#blurGlow)">
+        <path d="M100 176 C28 118 8 88 32 56 C52 30 84 34 100 56 C116 34 148 30 168 56 C192 88 172 118 100 176 Z" fill="url(#hg)" stroke="#ff99b0" stroke-width="1.4"/>
+      </g>
+      <path d="M72 60 C68 50 86 36 100 48" fill="none" stroke="rgba(255,255,255,0.35)" stroke-width="2" stroke-linecap="round" opacity="0.65"/>
+    </svg>
+
+    <div class="note" id="note"></div>
+
+    <div class="overlay" id="overlay">
+      <div class="lock-box">
+        <h2>Thư hiện tại đã được khoá 🔒</h2>
+        <div style="margin-top:6px;color:#8b2b4d">Nhập mật khẩu để mở trái tim nhé 💗</div>
+        <div class="lock-row">
+          <input id="pwdInput" type="password" placeholder="dd/mm/yyyy" aria-label="mật khẩu" />
+          <button class="unlock" id="unlockBtn">Mở khoá</button>
+        </div>
+        <div style="margin-top:8px;color:#b04b72;font-size:13px">Gợi ý: một ngày đặc biệt 💕</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const correct = '22/08/2008';
+    const overlay = document.getElementById('overlay');
+    const input = document.getElementById('pwdInput');
+    const btn = document.getElementById('unlockBtn');
+    const note = document.getElementById('note');
+
+    const message = `
+Em đến , đời anh bỗng tràn đầy nắng ấm!
+
+Tim anh lặng yên khi thấy nụ cười của em
+Mỗi khoảnh khắc bên em là kỉ niệm quý giá
+Chỉ cần em cười, mệt mỏi đến đâu đều tan biến...
+
+Anh muốn mỗi ngày được bên em mãi mãi
+Và được gọi em là người anh thương nhất.
+
+Thương em bằng cả tấm lòng
+Chân thành hứa hẹn cả cuộc đời
+Vì em là cả thế giới, tia nắng ấm áp bình yên của đời anh....
+
+                                                   — Trung Hậu 💌`;
+
+    btn.addEventListener('click', unlock);
+    input.addEventListener('keydown', e => { if (e.key === 'Enter') unlock(); });
+
+    function unlock(){
+      if (input.value.trim() === correct){
+        overlay.style.transition = 'opacity 600ms ease';
+        overlay.style.opacity = 0;
+        setTimeout(()=>overlay.remove(),650);
+        burstSmallHearts(12);
+        setTimeout(()=>typeText(message, note, 30), 800);
+      } else {
+        btn.textContent = 'Sai mật khẩu 😢';
+        setTimeout(()=>btn.textContent = 'Mở khoá',900);
+        input.value = '';
+        input.focus();
+      }
+    }
+
+    // Hiệu ứng đánh chữ giữ xuống dòng
+    function typeText(text, element, speed){
+      let i = 0;
+      const safeText = text.replace(/\n/g, "<br>");
+      const interval = setInterval(()=>{
+        element.innerHTML = safeText.slice(0, i++);
+        if (i > safeText.length) clearInterval(interval);
+      }, speed);
+    }
+
+    // Hiệu ứng nền
+    function createSparkle(){
+      const s = document.createElement('div');
+      s.className = 'sparkle';
+      s.style.left = (Math.random()*100)+'vw';
+      s.style.top = (Math.random()*100)+'vh';
+      const dur = 2800 + Math.random()*2400;
+      s.style.transition = `opacity ${dur/1000}s ease-in-out, transform ${dur/1000}s linear`;
+      document.body.appendChild(s);
+      setTimeout(()=>{ s.style.opacity = 1; s.style.transform = 'scale(1.6)'; }, 50);
+      setTimeout(()=>{ s.style.opacity = 0; s.style.transform = 'scale(.4)'; }, dur - 400);
+      setTimeout(()=>s.remove(), dur + 80);
+    }
+    setInterval(()=>{ if(Math.random()>0.35) createSparkle(); }, 420);
+
+    function createTiny(){
+      const d = document.createElement('div');
+      d.className = 'tiny';
+      d.textContent = '❤';
+      const size = 10 + Math.random()*14;
+      d.style.fontSize = size + 'px';
+      d.style.left = (10 + Math.random()*80) + 'vw';
+      d.style.bottom = '-6vh';
+      d.style.opacity = 0.9 - Math.random()*0.4;
+      document.body.appendChild(d);
+      const dur = 7000 + Math.random()*6000;
+      d.animate([{transform: 'translateY(0) scale(1)', opacity: d.style.opacity},{transform: `translateY(-120vh) scale(0.85)`, opacity: 0}],{duration:dur, easing:'linear', iterations:1});
+      setTimeout(()=>d.remove(), dur+60);
+    }
+    setInterval(()=>{ if(Math.random()>0.2) createTiny(); }, 520);
+
+    function createPetal(){
+      const el = document.createElement('div');
+      el.className = 'petal-svg';
+      const size = 12 + Math.random()*28;
+      el.style.width = size + 'px';
+      el.style.height = size + 'px';
+      el.style.left = (5 + Math.random()*90) + 'vw';
+      el.style.top = (-8 - Math.random()*10) + 'vh';
+      el.innerHTML = `<svg viewBox="0 0 64 64" xmlns="http://www.w3.org/2000/svg"><g>
+      <path d="M32 12c6 0 10 6 10 10s-4 10-10 10-10-4-10-10 4-10 10-10z" fill="#ff4f7a"/>
+      <path d="M22 30c3-6 8-8 10-8s7 2 10 8c-5-3-10-4-10-4s-5 1-10 4z" fill="#ff86a8" opacity="0.95"/>
+      <rect x="30" y="44" width="4" height="14" rx="2" fill="#8b3a4d"/>
+    </g></svg>`;
+      document.body.appendChild(el);
+      const dur = 4800 + Math.random()*4200;
+      el.animate([{transform:'translateY(0) rotate(0deg)', opacity:1},{transform:`translateY(110vh) rotate(${360+Math.random()*480}deg)`, opacity:0}],{duration:dur, iterations:1, easing:'linear'});
+      setTimeout(()=>el.remove(), dur+120);
+    }
+    setInterval(()=>{ if(Math.random()>0.35) createPetal(); }, 370);
+
+    function burstSmallHearts(n){
+      for(let i=0;i<n;i++){
+        setTimeout(()=>{
+          const h=document.createElement('div');
+          h.className='tiny'; h.textContent='❤';
+          h.style.left = (45 + (Math.random()*10-5)) + 'vw';
+          h.style.bottom = '40vh';
+          const size = 12 + Math.random()*20; h.style.fontSize = size+'px';
+          document.body.appendChild(h);
+          const dur = 1600 + Math.random()*1200;
+          h.animate([{transform:'translateY(0) scale(1)', opacity:1},{transform:`translateY(-50vh) scale(0.6)`, opacity:0}],{duration:dur,easing:'cubic-bezier(.2,.9,.2,1)'});
+          setTimeout(()=>h.remove(), dur+80);
+        }, i*80);
+      }
+    }
+
+    input.focus();
+  </script>
+</body>
+</html>
